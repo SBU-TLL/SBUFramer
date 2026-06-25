@@ -1,2 +1,19 @@
+# Uploaded games (runtime, per-user)
 games
+
+# Local mock-auth .htaccess is committed but fenced by <If ENVIRONMENT=='local'>;
+# kept here historically — note: gitignore does NOT untrack an already-tracked file.
 .htaccess
+
+# Runtime logs
+*.log
+logfile.txt
+
+# OS / editor junk
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+.vscode
+*.swp
+*.swo
