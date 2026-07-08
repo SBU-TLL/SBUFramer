@@ -1,0 +1,39 @@
+# Keep the production image clean and free of dev/VCS material.
+
+# Version control & this build's own files
+.git
+.gitignore
+.dockerignore
+Dockerfile
+
+# Local DDEV development environment (dev-only; never deployed)
+.ddev/
+
+# Local env / secrets — production uses runtime env vars, not files
+.env
+.env.*
+
+# The SBUFramer -> . self-symlink (production /SBUFramer/ path-prefix helper);
+# excluded to avoid symlink recursion — the app adapts to a root deployment.
+/SBUFramer
+
+# Dev/test artifacts (must not ship to prod)
+test_shib_check.php
+test_mail1@stonybrook.edu.json
+logtest.html
+logfile.txt
+
+# Docs / prompts
+*.md
+README*
+PROMPT
+gemini.md
+
+# OS / editor junk (Finder metadata, AppleDouble resource forks, swap files)
+.DS_Store
+**/.DS_Store
+._*
+**/._*
+Thumbs.db
+*.swp
+*.swo
