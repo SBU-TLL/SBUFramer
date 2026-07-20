@@ -1,6 +1,6 @@
 name: sbuframer
 type: php
-docroot: ""
+docroot: "www"
 php_version: "8.3"
 webserver_type: apache-fpm
 xdebug_enabled: false
@@ -11,8 +11,7 @@ omit_containers: [db]
 performance_mode: none
 use_dns_when_possible: true
 composer_version: "2"
-web_environment:
-    - ENVIRONMENT=local
+web_environment: []
 corepack_enable: false
 
 # Key features of DDEV's config.yaml:

@@ -1,0 +1,6 @@
+AuthType shibboleth
+ShibRequestSetting requireSession false
+#require valid-user
+#ShibRequestSetting requireSession false
+require shibboleth
+SetEnv PHP_VALUE "session.save_path=/home/tltsecure/apache2/htdocs/userData/sessionData"

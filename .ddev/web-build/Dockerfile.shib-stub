@@ -1,0 +1,10 @@
+# DDEV-only: /shib/ is the production login-trigger app (not in this repo);
+# auth.php redirects there with ?shibtarget=<url> when no identity is present.
+# Forward into the real /Shibboleth.sso/Login flow (bundled test IdP).
+RUN printf '%s\n' \
+    'Alias /shib /var/www/html/.ddev/shib/shib-stub' \
+    '<Directory /var/www/html/.ddev/shib/shib-stub>' \
+    '    Require all granted' \
+    '    AllowOverride All' \
+    '</Directory>' \
+    > /etc/apache2/conf-enabled/zz-shib-stub.conf
