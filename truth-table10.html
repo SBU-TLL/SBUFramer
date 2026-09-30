@@ -233,9 +233,13 @@
             background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.5), transparent);
         }
 
+        /* UPDATED: .nav-btn
+           Using a lighter, matte grey (Slate/Gray mix) to avoid the "bluish" tint 
+           but also avoiding the heavy dark grey.
+        */
         .nav-btn {
-            background-image: linear-gradient(to bottom, #334155, #1e293b);
-            border: 1px solid #475569;
+            background-image: linear-gradient(to bottom, #334155, #1e293b); /* Reverted to original dark blue-grey */
+            border: 1px solid #475569; /* Reverted to original border color */
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
             transition: all 0.2s ease;
             font-size: 1.2rem; /* Scaled up */
@@ -245,14 +249,30 @@
         }
         
         .nav-btn:hover:not(:disabled) {
-            border-color: #38bdf8; 
-            transform: translateY(-2px);
-            box-shadow: 0 0 15px rgba(56, 189, 248, 0.4); 
+            border-color: #38bdf8; /* Cyan border on hover */
+            transform: translateY(-2px); /* Movement on hover */
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.4); /* Cyan Glow on hover */
             color: #fff;
         }
-        /* ... existing submit btn styles ... */
+
+        /* SPECIFIC DISABLED STATE: "Like you can't click it" */
+        .nav-btn:disabled {
+            opacity: 0.4;                 /* Faded out */
+            cursor: not-allowed;          /* No hand cursor */
+            filter: grayscale(100%);      /* Remove any remaining color */
+            background-image: none;       /* Flat background */
+            background-color: #262626;    /* Dark base */
+            border-color: #404040;        /* Dark border */
+            color: #525252;               /* Dimmed text */
+            box-shadow: none;             /* No depth */
+            transform: none !important;   /* No movement */
+        }
         
         /* Submit Button Specifics - Updated scaling */
+        .submit-btn {
+             /* ... existing bg ... */
+             font-size: 1.5rem; /* Explicitly set for submit - Increased size */
+        }
         .submit-btn:active:not(:disabled) {
             /* Removed transform property */
         }
@@ -269,7 +289,7 @@
             }
             70% {
                 transform: scale(1.02);
-                box-shadow: 0 0 0 15px rgba(16, 185, 129, 0);
+                box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); /* Reduced spread radius */
             }
             100% {
                 transform: scale(1);
@@ -292,9 +312,9 @@
             <p class="text-slate-300 text-3xl mb-10">
                 You have completed the test.
             </p>
-            <p class="text-slate-500 text-lg">
-                Refresh the page to see your results.
-            </p>
+            <button id="refresh-results-btn" class="nav-btn rounded-xl text-slate-200 flex items-center justify-center gap-3 mt-6">
+                View the Results
+            </button>
         </div>
 
         <!-- Main Game Container -->
@@ -375,9 +395,9 @@
 
             <!-- Submit All Button Container -->
             <!-- Wrapped in full width flex container for perfect centering -->
-            <div class="absolute -bottom-20 left-0 w-full flex justify-center z-50 pointer-events-none">
-                <button id="submit-all-btn" class="submit-btn px-8 py-4 rounded-2xl text-xl font-bold text-white flex items-center gap-3 shadow-2xl hidden-force whitespace-nowrap pointer-events-auto">
-                    Submit All Answers
+            <div class="absolute -bottom-12 left-0 w-full flex justify-center z-50 pointer-events-none">
+                <button id="submit-all-btn" class="submit-btn px-8 rounded-2xl text-xl font-bold text-white flex items-center gap-3 shadow-2xl hidden-force whitespace-nowrap pointer-events-auto">
+                    Submit
                 </button>
             </div>
         </div>
@@ -393,9 +413,9 @@
             const scaler = document.getElementById('game-scaler');
             const tablesWrapper = document.getElementById('tables-container-wrapper');
 
-            // Desired Base Dimensions for the entire game area
-            const baseWidth = 1920;
-            const baseHeight = 1080;
+            // Desired Base Dimensions - Adjusted to make content appear slightly larger
+            const baseWidth = 2000; // Was 2200
+            const baseHeight = 1125;  // Was 1238 (approx 16:9)
             
             // Available Window Dimensions
             const windowWidth = window.innerWidth;
@@ -419,8 +439,8 @@
 
             if (tablesWrapper) {
                 // Approximate available width for tables inside glass-panel
-                // glass-panel is 1400px wide. Deduct padding and some buffer.
-                const availableTableWidth = 1300; 
+                // Adjusted for new base size
+                const availableTableWidth = 1350; // Was 1500 
 
                 // Measure the actual rendered width of the tables
                 // We need to measure after the overall scale is temporarily removed for correct intrinsic width
@@ -489,16 +509,17 @@
         document.addEventListener('DOMContentLoaded', () => {
             
             const problemSet = [
-                '~ p v ~ q',                            // 1.
-                '(q -> ~ p) ^ (p -> q)',                  // 2.
-                'p -> ~ q',                             // 3.
-                '~ p ^ p',                              // 4.
-                '~ p -> ~ ~ q',                         // 5.
-                'q -> ~ ~ p',                           // 6.
-                '(p -> ~ q) v (p -> q)',                // 7.
-                '~ p v q',                            // 8.
-                '((~ p -> q) v (~ p -> q)) -> q',        // 9.
-                '(~ p -> q) -> ((~ p -> q) v (p -> ~ q))' // 10.
+                // '~ p v ~ q',                            // 1.
+                '~ p v q',                            // 2.
+                // 'p -> ~ q',                             // 3.
+                // '~ p ^ p',                              // 4.
+                // '~ p -> ~ ~ q',                         // 5.
+                // 'q -> ~ ~ p',                           // 6.
+                // '(p -> ~ q) v (p -> q)',                // 7.
+                // '~ p v q',                            // 2.
+                '(q -> ~ p) ^ (p -> q)',                  // 8.
+                // '((~ p -> q) v (~ p -> q)) -> q',        // 9.
+                // '(~ p -> q) -> ((~ p -> q) v (p -> ~ q))' // 10.
             ];
 
             const pValues = [true, true, false, false];
@@ -506,7 +527,9 @@
             
             let globalUserState = {}; 
             let globalSolutions = {};
-            let isSubmitted = false; // NEW FLAG
+            let isSubmitted = false; 
+            let currentProblemSubmitted = false;
+            let problemSubmissionStatus = {}; 
 
             let solutions = {};
             let connectiveNames = [];
@@ -641,6 +664,14 @@
                     globalUserState[currentProblemIndex] = initialState;
                 }
                 userState = globalUserState[currentProblemIndex];
+                
+                // Restore local submission state for this specific problem
+                if (isSubmitted) {
+                    currentProblemSubmitted = true; 
+                } else {
+                    // Check if this specific problem was previously submitted
+                    currentProblemSubmitted = (problemSubmissionStatus && problemSubmissionStatus[currentProblemIndex]) || false;
+                }
 
                 const MAX_INTERACTIVE_COLS_ONE_TABLE = 20; 
                 let connectiveNames1 = [];
@@ -749,7 +780,8 @@
                 span.className = 'cell-content';
 
                 // --- REVIEW MODE LOGIC ---
-                if (isSubmitted) {
+                // Trigger if GLOBAL submitted OR LOCAL problem submitted
+                if (isSubmitted || currentProblemSubmitted) {
                     const correctValue = solutions[connectiveName][rowIndex];
                     const isCorrect = (currentValue === correctValue);
                     
@@ -767,7 +799,7 @@
                             td.className = 'val-error val-error-cell interactive-cell cursor-default';
                         }
                     }
-                    // No Click Listener in Review Mode
+                    // No Click Listener in Review Mode (Global or Local)
                 } 
                 // --- PLAY MODE LOGIC ---
                 else {
@@ -794,7 +826,7 @@
             }
             
             function handleCellClick(e) {
-                if (isSubmitted) return; // double check guard
+                if (isSubmitted || currentProblemSubmitted) return; // Prevent clicks if globally or locally submitted
 
                 const cell = e.currentTarget; 
                 const connectiveName = cell.dataset.connective;
@@ -826,17 +858,24 @@
             }
 
             async function saveState() {
+                // Update current problem status in the map before saving
+                problemSubmissionStatus[currentProblemIndex] = currentProblemSubmitted;
+
                 CanvasGame.save({ 
                     globalUserState: globalUserState,
-                    isSubmitted: isSubmitted
+                    isSubmitted: isSubmitted,
+                    problemSubmissionStatus: problemSubmissionStatus
                 });
             }
 
             function checkCompletion() {
                 if (isSubmitted) {
-                    nextBtn.disabled = false; // Allow navigation in review
-                    submitAllBtn.classList.add('hidden-force');
-                    nextBtn.classList.remove('hidden-force'); // Ensure nextBtn is visible in review mode
+                    // Global Review Mode
+                    prevBtn.classList.remove('hidden-force');
+                    nextBtn.classList.remove('hidden-force');
+                    prevBtn.disabled = (currentProblemIndex === 0);
+                    nextBtn.disabled = (currentProblemIndex === problemSet.length - 1);
+                    submitAllBtn.classList.add('hidden-force'); 
                     return;
                 }
 
@@ -848,68 +887,106 @@
                     }
                 });
                 
+                const isFirstProblem = (currentProblemIndex === 0);
                 const isLastProblem = (currentProblemIndex === problemSet.length - 1);
                 
-                if (isLastProblem) {
-                   nextBtn.disabled = true; // Always disable Next on the last problem
-                   nextBtn.classList.remove('hidden-force'); // Ensure it's visible
-
-                   // Show Submit Button only on last problem
-                   // Remove hidden-force from button, but logic is slightly different now that button is wrapped.
-                   // The hidden-force class is ON THE BUTTON. So removing it makes the button appear inside the wrapper.
-                   submitAllBtn.classList.remove('hidden-force');
-                   submitAllBtn.disabled = !allFilled; // Only enable if full
+                // Prev Button
+                if (isFirstProblem) {
+                    prevBtn.classList.add('hidden-force');
                 } else {
-                   submitAllBtn.classList.add('hidden-force'); // Hide submit otherwise
-                   nextBtn.classList.remove('hidden-force'); // Ensure Next is visible
-                   nextBtn.disabled = !allFilled;
+                    prevBtn.classList.remove('hidden-force');
+                    prevBtn.disabled = false;
+                }
+
+                // Next Button
+                if (isLastProblem) {
+                   nextBtn.classList.add('hidden-force');
+                } else {
+                   nextBtn.classList.remove('hidden-force');
+                   // Next button enabled only if ALL cells filled AND current problem submitted
+                   nextBtn.disabled = !(allFilled && currentProblemSubmitted);
+                }
+
+                // Submit Button Logic
+                // Show Submit if not locally submitted yet.
+                // It should be disabled if not all filled.
+                if (!currentProblemSubmitted) {
+                    submitAllBtn.classList.remove('hidden-force');
+                    submitAllBtn.disabled = !allFilled;
+                } else {
+                    // If locally submitted:
+                    // Hide the submit button as the user has already checked their answers.
+                    submitAllBtn.classList.add('hidden-force');
                 }
             }
 
             // SUBMIT LOGIC
             submitAllBtn.addEventListener('click', () => {
-                isSubmitted = true;
-                saveState();
+                // 1. Mark current problem as submitted locally
+                currentProblemSubmitted = true;
                 
-                // Switch Screens
-                gameContainer.classList.add('hidden-force');
-                thankYouScreen.classList.remove('hidden-force');
+                // Update the status map immediately
+                if (!problemSubmissionStatus) problemSubmissionStatus = {};
+                problemSubmissionStatus[currentProblemIndex] = true;
                 
-                // Re-trigger scale to fit the Thank You screen
-                setTimeout(fitToScreen, 50);
+                // 2. Re-render to show Red/Green feedback immediately
+                // (init calls renderTable, which calls createInteractiveCell, which uses currentProblemSubmitted)
+                // We also want to update buttons via checkCompletion
+                
+                // Force re-render of table to apply disabled/color styles
+                init(); 
+
+                // 3. Check if this is the last problem
+                const isLastProblem = (currentProblemIndex === problemSet.length - 1);
+
+                if (isLastProblem) {
+                    // Only on the last problem do we do the full "Global Submit" flow
+                    isSubmitted = true;
+                    saveState();
+                    
+                    // Switch Screens
+                    gameContainer.classList.add('hidden-force');
+                    thankYouScreen.classList.remove('hidden-force');
+                    
+                    // Re-trigger scale to fit the Thank You screen
+                    setTimeout(fitToScreen, 50);
+
+                    // Add event listener for the new refresh button
+                    document.getElementById('refresh-results-btn').addEventListener('click', () => {
+                        location.reload();
+                    });
+                } else {
+                    // For problems 1-9, we stay on the same page but show feedback.
+                    // User can then click Next.
+                    // We don't toggle isSubmitted global flag.
+                    saveState(); 
+                }
             });
 
             function updateGlobalScore() {
-                // Calculate score based on ALL problems (assuming solutions are consistent)
-                // Note: We need solutions for all problems to be accurate. 
-                // In this simple app, we can calculate them on the fly if needed, 
-                // but let's stick to checking what we have in globalSolutions.
+                // Grading Logic: "All or Nothing" per table.
+                // Each table is worth 2 points. Total max score = Total Problems * 2.
                 
-                let totalAttemptedCells = 0;
-                let totalCorrectCells = 0;
-                let totalPossibleCells = 0;
+                let totalCorrectProblems = 0;
+                const pointsPerProblem = 2;
+                const totalProblems = problemSet.length;
+                const maxScore = totalProblems * pointsPerProblem;
 
                 // Iterate through all problems in problemSet to get true score
                 problemSet.forEach((wff, pIdx) => {
-                    // Calculate solution for this problem on demand if missing (for robust score)
-                    // But to keep it simple and performant, we use what's loaded or visited.
-                    // For "Review Mode" to be accurate, we really need to check everything.
-                    // Let's rely on globalUserState.
-                    
                     const uState = globalUserState[pIdx];
+                    
                     if (uState) {
                          // We need solution for this specific pIdx. 
-                         // If user skipped around, it might be in globalSolutions.
-                         // If not, we must calc it.
                          let sol = globalSolutions[pIdx];
                          if (!sol) {
-                             // Calc temporarily
+                             // Calc temporarily if not already cached
                              const tempNames = parseConstituents(wff).filter(n => n !== 'p' && n !== 'q');
-                             // We need to set pValues/qValues logic inside evaluateWFF or make it pure.
-                             // evaluateWFF uses global pValues. Safe.
-                             // calculateSolutions uses global pValues. Safe.
                              sol = calculateSolutions(tempNames);
                          }
+
+                         let isTableCorrect = true;
+                         let hasAnyNull = false;
 
                          Object.keys(uState).forEach(colName => {
                             const userCol = uState[colName];
@@ -917,32 +994,36 @@
                             
                             if (solCol) {
                                 userCol.forEach((val, idx) => {
-                                    totalPossibleCells++;
-                                    if (val !== null) {
-                                        totalAttemptedCells++;
-                                        if (val === solCol[idx]) {
-                                            totalCorrectCells++;
-                                        }
+                                    if (val === null) {
+                                        hasAnyNull = true;
+                                        isTableCorrect = false;
+                                    } else if (val !== solCol[idx]) {
+                                        isTableCorrect = false;
                                     }
                                 });
                             }
                         });
+                        
+                        // Only award points if the ENTIRE table is filled and correct
+                        if (!hasAnyNull && isTableCorrect) {
+                            totalCorrectProblems++;
+                        }
                     }
                 });
 
                 let pct = 0;
                 let normalizedScore = 0;
+                let currentScore = totalCorrectProblems * pointsPerProblem;
 
-                // If in review mode, we base score on total correctness vs total possible
-                // But typically user wants score based on what they filled.
-                // Let's stick to current logic: correct / attempted.
-                if (totalAttemptedCells > 0) {
-                    pct = Math.round((totalCorrectCells / totalAttemptedCells) * 100);
-                    normalizedScore = totalCorrectCells / totalAttemptedCells;
+                if (totalProblems > 0) {
+                    pct = Math.round((currentScore / maxScore) * 100);
+                    normalizedScore = currentScore / maxScore;
                 }
                 
                 scoreText.textContent = `${pct}%`;
-                globalScoreContainer.innerHTML = `Global Score: <span class="text-cyan-400 font-bold font-mono">${pct}%</span> <span class="text-sm text-slate-500 ml-2 font-mono">(${totalCorrectCells}/${totalAttemptedCells})</span>`;
+                // Display raw score (X/Y points) optionally, or just keep percentage
+                // keeping percentage format as per original request but calculation logic changed
+                globalScoreContainer.innerHTML = `Global Score: <span class="text-cyan-400 font-bold font-mono">${pct}%</span> <span class="text-sm text-slate-500 ml-2 font-mono">(${currentScore}/${maxScore} pts)</span>`;
 
                 CanvasGame.notifyParent('score_update', { score: normalizedScore });
             }
@@ -973,6 +1054,9 @@
                     if (savedState.isSubmitted) {
                         console.log("Game was submitted.");
                         isSubmitted = true;
+                    }
+                    if (savedState.problemSubmissionStatus) {
+                        problemSubmissionStatus = savedState.problemSubmissionStatus;
                     }
                 } else {
                     console.log("No saved state found. Starting fresh.");
